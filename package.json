@@ -1,0 +1,9 @@
+{
+  "name": "ipv4-subnet-calculator",
+  "version": "1.0.0",
+  "description": "IPv4 subnet calculator in plain HTML, CSS and JavaScript",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
