@@ -4,6 +4,6 @@
   "description": "IPv4 subnet calculator in plain HTML, CSS and JavaScript",
   "private": true,
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/calc.test.js"
   }
 }
