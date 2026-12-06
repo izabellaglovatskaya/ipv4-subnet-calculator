@@ -104,6 +104,28 @@
   }
 
   /**
+   * Splits the binary form of a value into its four octets and, inside each
+   * octet, into network bits (the first `prefix` bits overall) and host bits.
+   * The UI uses this to highlight where the network part ends.
+   *
+   * @param {number} value unsigned 32-bit integer
+   * @param {number} prefix integer 0..32
+   * @returns {{network: string, host: string}[]} four octets, 8 bits each
+   */
+  function splitBinary(value, prefix) {
+    if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) {
+      throw new RangeError(`prefix must be an integer 0..32, got ${prefix}`);
+    }
+    return toBinary(value)
+      .split('.')
+      .map((bits, index) => {
+        // How many bits of this octet belong to the network part (0..8).
+        const networkBitCount = Math.min(8, Math.max(0, prefix - index * 8));
+        return { network: bits.slice(0, networkBitCount), host: bits.slice(networkBitCount) };
+      });
+  }
+
+  /**
    * Parses the prefix part of CIDR notation ("24").
    * @param {string} text already trimmed
    */
@@ -146,12 +168,15 @@
     if (ipText === '') {
       return fail('IP_MISSING', 'Enter an IPv4 address before the slash, for example 192.168.1.10/24.');
     }
+
+    // Validate the address first, so "abc" is reported as a bad address
+    // rather than as a missing prefix.
+    const ip = parseIPv4(ipText);
+    if (!ip.ok) return ip;
+
     if (prefixText === '') {
       return fail('PREFIX_MISSING', 'Add a prefix after a slash, for example /24.');
     }
-
-    const ip = parseIPv4(ipText);
-    if (!ip.ok) return ip;
 
     const prefix = parsePrefix(prefixText);
     if (!prefix.ok) return prefix;
@@ -224,5 +249,5 @@
     };
   }
 
-  return { parseIPv4, intToIPv4, prefixToMask, toBinary, parseCidr, calculateSubnet };
+  return { parseIPv4, intToIPv4, prefixToMask, toBinary, splitBinary, parseCidr, calculateSubnet };
 });

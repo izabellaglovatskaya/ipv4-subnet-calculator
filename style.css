@@ -1,0 +1,394 @@
+/* ==========================================================================
+   IPv4 Subnet Calculator — styles
+   Mobile-first; light theme by default, dark theme via the system setting
+   or an explicit data-theme attribute set by the theme toggle.
+   ========================================================================== */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --border: #dde2ea;
+  --text: #18202e;
+  --muted: #5b6678;
+  --accent: #2456d6;
+  --accent-soft: #e4ecff;
+  --net-bits: #2456d6;
+  --host-bits: #b4530a;
+  --error: #b42318;
+  --error-soft: #fdecea;
+  --focus: #2456d6;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 16px rgb(16 24 40 / 6%);
+  --radius: 14px;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+/* Dark palette, shared by the system preference and the explicit toggle. */
+:root[data-theme="dark"] {
+  --bg: #0f141c;
+  --surface: #171e29;
+  --border: #2a3444;
+  --text: #e7ebf2;
+  --muted: #9aa5b8;
+  --accent: #7fa6ff;
+  --accent-soft: #1f2c4a;
+  --net-bits: #7fa6ff;
+  --host-bits: #f4a259;
+  --error: #ff8a80;
+  --error-soft: #3a1d1d;
+  --focus: #7fa6ff;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141c;
+    --surface: #171e29;
+    --border: #2a3444;
+    --text: #e7ebf2;
+    --muted: #9aa5b8;
+    --accent: #7fa6ff;
+    --accent-soft: #1f2c4a;
+    --net-bits: #7fa6ff;
+    --host-bits: #f4a259;
+    --error: #ff8a80;
+    --error-soft: #3a1d1d;
+    --focus: #7fa6ff;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px; /* comfortable touch target */
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Show the icon of the theme you would switch to. ui.js keeps data-theme set. */
+.icon-sun { display: none; }
+:root[data-theme="dark"] .icon-sun { display: block; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+
+/* ---------- Layout ---------- */
+.layout {
+  display: grid;
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+}
+
+.card {
+  min-width: 0; /* allow grid children to shrink instead of overflowing */
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.section-title .mono {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Input ---------- */
+.input-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.cidr-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.25rem/1.3 var(--mono);
+}
+
+.cidr-input:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cidr-input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+.error[hidden],
+.note[hidden] {
+  display: none;
+}
+
+/* ---------- Results ---------- */
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* phones: one column */
+  gap: 12px;
+  margin: 0;
+}
+
+.result {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.result dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.result dd {
+  margin: 2px 0 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.result dd.is-none {
+  color: var(--muted);
+  font-family: var(--sans);
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Results are dimmed while the current input is invalid. */
+.is-stale {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+/* ---------- Binary ---------- */
+.binary-rows {
+  display: grid;
+  gap: 14px;
+}
+
+.binary-row {
+  display: grid;
+  gap: 4px;
+}
+
+.binary-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Each octet is an inline block, so on narrow screens the line wraps
+   between octets and never inside one. */
+.bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  font: 0.95rem/1.6 var(--mono);
+}
+
+.octet {
+  white-space: nowrap;
+}
+
+.bits-dot {
+  color: var(--muted);
+}
+
+.bits-net {
+  color: var(--net-bits);
+  font-weight: 700;
+}
+
+.bits-host {
+  color: var(--host-bits);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch-net { background: var(--net-bits); }
+.swatch-host { background: var(--host-bits); }
+
+/* ---------- Footer ---------- */
+.footer {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Larger screens ---------- */
+@media (min-width: 600px) {
+  .result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .binary-row {
+    grid-template-columns: 120px 1fr;
+    align-items: baseline;
+  }
+
+  .bits {
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .topbar {
+    padding-top: 32px;
+  }
+
+  .title {
+    font-size: 1.6rem;
+  }
+
+  /* Input on the left, results on the right; binary spans the full width. */
+  .layout {
+    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .binary {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Three result columns only when a 15-character address like
+   255.255.255.254 still fits on one line in each cell. */
+@media (min-width: 1100px) {
+  .result-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .result dd {
+    font-size: 1.1rem;
+  }
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .is-stale {
+    transition: none;
+  }
+}

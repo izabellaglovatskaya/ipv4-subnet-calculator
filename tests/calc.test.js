@@ -10,6 +10,7 @@ const {
   toBinary,
   calculateSubnet,
   parseCidr,
+  splitBinary,
 } = require('../calc.js');
 
 // Helper: parse "a.b.c.d/n" and calculate, failing loudly if parsing fails.
@@ -177,6 +178,11 @@ test('missing or empty prefix', () => {
   rejects('192.168.1.10/  ', 'PREFIX_MISSING');
 });
 
+test('an invalid address is reported before a missing prefix', () => {
+  rejects('abc', 'IP_OCTET_COUNT');
+  rejects('192.168.1.300', 'IP_OCTET_RANGE');
+});
+
 test('too many slashes', () => {
   rejects('192.168.1.10/24/8', 'FORMAT');
 });
@@ -233,4 +239,36 @@ test('calculateSubnet guards against bad direct calls', () => {
   assert.throws(() => calculateSubnet(0, -1), RangeError);
   assert.throws(() => calculateSubnet(-1, 24), RangeError);
   assert.throws(() => calculateSubnet(2 ** 32, 24), RangeError);
+});
+
+// ---------------------------------------------------------------------------
+// Binary split into network / host bits (used by the UI to highlight bits)
+// ---------------------------------------------------------------------------
+
+test('splitBinary splits each octet at the prefix boundary', () => {
+  const ip = parseIPv4('192.168.1.10').value;
+  assert.deepEqual(splitBinary(ip, 24), [
+    { network: '11000000', host: '' },
+    { network: '10101000', host: '' },
+    { network: '00000001', host: '' },
+    { network: '', host: '00001010' },
+  ]);
+  // /20: the boundary falls inside the third octet.
+  assert.deepEqual(splitBinary(ip, 20)[2], { network: '0000', host: '0001' });
+});
+
+test('splitBinary edge prefixes /0 and /32', () => {
+  const ip = parseIPv4('10.0.0.5').value;
+  assert.ok(splitBinary(ip, 0).every((o) => o.network === '' && o.host.length === 8));
+  assert.ok(splitBinary(ip, 32).every((o) => o.host === '' && o.network.length === 8));
+});
+
+test('splitBinary always rebuilds the same bits as toBinary', () => {
+  const ip = parseIPv4('172.16.254.3').value;
+  for (let p = 0; p <= 32; p++) {
+    const octets = splitBinary(ip, p);
+    assert.equal(octets.map((o) => o.network + o.host).join('.'), toBinary(ip));
+    assert.equal(octets.map((o) => o.network).join(''), toBinary(ip).replace(/\./g, '').slice(0, p));
+  }
+  assert.throws(() => splitBinary(ip, 33), RangeError);
 });

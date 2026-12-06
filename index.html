@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPv4 Subnet Calculator</title>
+  <meta name="description" content="Calculate network, broadcast, mask, host range and binary form of any IPv4 subnet.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Apply the saved theme before first paint to avoid a light/dark flash. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('subnet-calc-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) { /* storage unavailable: fall back to the system theme */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="title">IPv4 Subnet Calculator</h1>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
+      <!-- Moon: shown in light theme -->
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <!-- Sun: shown in dark theme -->
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <main class="layout">
+    <form class="card input-card" id="cidr-form" novalidate>
+      <label class="input-label" for="cidr-input">IPv4 address with CIDR prefix</label>
+      <input
+        class="cidr-input"
+        id="cidr-input"
+        name="cidr"
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="192.168.1.10/24"
+        value="192.168.1.10/24"
+        aria-describedby="cidr-hint cidr-error">
+      <p class="hint" id="cidr-hint">Results update as you type. Format: address/prefix, prefix 0–32.</p>
+      <p class="error" id="cidr-error" role="alert" hidden></p>
+    </form>
+
+    <section class="card results" id="results" aria-labelledby="results-title" aria-live="polite">
+      <h2 class="section-title" id="results-title">Subnet for <span class="mono" id="result-cidr"></span></h2>
+      <dl class="result-grid">
+        <div class="result"><dt>Network address</dt><dd class="mono" id="r-network"></dd></div>
+        <div class="result"><dt>Broadcast address</dt><dd class="mono" id="r-broadcast"></dd></div>
+        <div class="result"><dt>Subnet mask</dt><dd class="mono" id="r-mask"></dd></div>
+        <div class="result"><dt>Usable hosts</dt><dd class="mono" id="r-hosts"></dd></div>
+        <div class="result"><dt>First usable host</dt><dd class="mono" id="r-first"></dd></div>
+        <div class="result"><dt>Last usable host</dt><dd class="mono" id="r-last"></dd></div>
+      </dl>
+      <p class="note" id="r-note" hidden></p>
+    </section>
+
+    <section class="card binary" id="binary" aria-labelledby="binary-title">
+      <h2 class="section-title" id="binary-title">Binary representation</h2>
+      <div class="binary-rows">
+        <div class="binary-row"><span class="binary-label">IP address</span><code class="bits" id="b-ip"></code></div>
+        <div class="binary-row"><span class="binary-label">Subnet mask</span><code class="bits" id="b-mask"></code></div>
+        <div class="binary-row"><span class="binary-label">Network</span><code class="bits" id="b-network"></code></div>
+      </div>
+      <p class="legend">
+        <span class="legend-item"><span class="swatch swatch-net"></span>Network bits</span>
+        <span class="legend-item"><span class="swatch swatch-host"></span>Host bits</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Plain HTML, CSS and JavaScript. Calculations run entirely in your browser.</p>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
