@@ -3,6 +3,8 @@
 A small, dependency-free web app that calculates IPv4 subnet details as you type.
 Built with plain HTML, CSS and JavaScript — no frameworks, no build step, no backend.
 
+**Live demo:** https://izabellaglovatskaya.github.io/ipv4-subnet-calculator/
+
 Enter an address with a CIDR prefix, for example `192.168.1.10/24`, and get:
 
 - network address and broadcast address
